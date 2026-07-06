@@ -1,0 +1,893 @@
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>데이터 필터링하기</title><meta name="data-notion-page-icon" content="5️⃣"/><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E5%EF%B8%8F%E2%83%A3%3C%2Ftext%3E%3C%2Fsvg%3E"/><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure,
+aside,
+details {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style><style>@import url('https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex-swap.min.css')</style></head><body><article id="38ccf2b6-ab93-809f-ae07-f5bfb848107f" class="page sans" data-notion-page-icon="5️⃣"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="5️⃣"></span></div><h1 class="page-title" dir="auto">데이터 필터링하기</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-text"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/description_gray.svg" style="width:14px;height:14px;display:block"/></span>대표 키워드</th><td><code>WHERE</code>, <code>LIKE</code>, 날짜와 시간</td></tr></tbody></table></header><div class="page-body"><h2 id="38ccf2b6-ab93-80ea-b26c-e88b695b198e" style="display:inline-block" dir="auto">WHERE 절로 필터링하기</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38ccf2b6-ab93-80b6-8b2f-c2c342343c1a" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38ccf2b6-ab93-807c-93e6-dc6b00b57125" class="" dir="auto"><code>SELECT</code> <mark class="highlight-pink_background" data-notion-highlight="pink_background">열이름</mark> <code>FROM</code> 테이블명 <code>WHERE</code> <mark class="highlight-blue_background" data-notion-highlight="blue_background">열이름</mark> 연산조건;</p></div></aside><ul id="38ccf2b6-ab93-8090-bbbe-f7501871bccf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">WHERE 절은 ORDER BY와 달리 선택하지 않은 열이름으로도 필터링이 가능하다. (<mark class="highlight-pink_background" data-notion-highlight="pink_background">열이름</mark> 이 <mark class="highlight-blue_background" data-notion-highlight="blue_background">열이름</mark>에 선언되어있지 않아도 된다.)</li></ul><table id="38ccf2b6-ab93-80ac-bf26-c772aceff345" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="38ccf2b6-ab93-8014-b7fa-c156b5f253f3" dir="ltr"><th id="cDTp" class="simple-table-header-color simple-table-header" style="width:140px">연산자</th><th id="DrS;" class="simple-table-header-color simple-table-header">의미</th><th id="mHD&gt;" class="simple-table-header-color simple-table-header">예시</th><th id="XN]u" class="simple-table-header-color simple-table-header">주의사항</th></tr></thead><tbody><tr id="38ccf2b6-ab93-80c3-8ce0-d8e91cf6ac8f" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>=</code></td><td id="DrS;" class="">같다</td><td id="mHD&gt;" class="">age <code>=</code> 20</td><td id="XN]u" class="">== 가 아니다!!</td></tr><tr id="38ccf2b6-ab93-80d1-b176-fb2a9244fd04" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>&lt;&gt;</code> 또는 <code>!=</code></td><td id="DrS;" class="">같지 않다</td><td id="mHD&gt;" class="">age <code>&lt;&gt;</code> 20<br/>age <code>!=</code> 20</td><td id="XN]u" class=""></td></tr><tr id="38ccf2b6-ab93-8062-9055-c004da62164a" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>&lt;</code></td><td id="DrS;" class="">작다</td><td id="mHD&gt;" class="">age <code>&lt;</code> 20</td><td id="XN]u" class=""></td></tr><tr id="38ccf2b6-ab93-80d5-b3c3-cef9860a9dbf" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>&lt;=</code></td><td id="DrS;" class="">작거나 같다</td><td id="mHD&gt;" class="">age <code>&lt;=</code> 20</td><td id="XN]u" class=""></td></tr><tr id="38ccf2b6-ab93-8039-999a-d002e27a6681" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>&gt;</code></td><td id="DrS;" class="">크다</td><td id="mHD&gt;" class="">age <code>&gt;</code> 20</td><td id="XN]u" class=""></td></tr><tr id="38ccf2b6-ab93-80f4-b37b-cca73cea625d" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>&gt;=</code></td><td id="DrS;" class="">크거나 같다</td><td id="mHD&gt;" class="">age <code>&gt;=</code> 20</td><td id="XN]u" class=""></td></tr><tr id="38ccf2b6-ab93-80e5-a322-d6ca999fd910" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>BETWEEN</code> a <code>AND</code> b</td><td id="DrS;" class="">범위 안에 있다</td><td id="mHD&gt;" class="">age <code>BETWEEN</code> 20 <code>AND</code> 30</td><td id="XN]u" class=""></td></tr><tr id="38ccf2b6-ab93-80a4-b893-ceb0067f504b" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>IS NULL</code></td><td id="DrS;" class="">값이 NULL이다</td><td id="mHD&gt;" class="">name <code>IS NULL</code></td><td id="XN]u" class="">name <code>=</code> NULL 은 사용할 수 없다</td></tr><tr id="38fcf2b6-ab93-80fb-88df-e4a0f87abe19" dir="ltr"><td id="cDTp" class="" style="width:140px"><code>ISNULL</code>(데이터)</td><td id="DrS;" class="">값이 NULL이다</td><td id="mHD&gt;" class=""><code>ISNULL</code>(name)</td><td id="XN]u" class=""></td></tr></tbody></table><p id="38ccf2b6-ab93-801a-a8ad-e741e15998fa" class="" dir="auto">예시:<div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js" integrity="sha512-sijCOJblSCXYYmXdwvqV0tak8QJW5iy2yLB1wAbbLc3OOIueqymizRFWUS/mwKctnzPKpNdPJV3aK1zlDMJmXQ==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="38ccf2b6-ab93-800d-9c1d-e118c791db5c" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT id, name, price
+FROM Products
+WHERE price = 2000;
+
+/*
+id    name    price
+--------------------
+000   banana  2000
+002   apple   2000
+*/</code></pre></div></p><h2 id="38ccf2b6-ab93-8097-b023-e56a8fc4114b" style="display:inline-block" dir="auto">여러 개의 조건 사용하기</h2><ul id="38ccf2b6-ab93-8066-aada-ebe1405cea97" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>AND</code>, <code>OR</code>, <code>IN</code> 키워드로 여러 조건을 적용할 수 있다.</li></ul><p id="38ccf2b6-ab93-80af-a673-fbe0bc424350" class="" dir="auto">예시:<div class="indented"><pre id="38ccf2b6-ab93-8096-bfa4-c5ae33e05f65" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT id, name, price
+FROM Products
+WHERE price = 2000 AND name = &#x27;apple&#x27;;
+
+/*
+id    name    price
+--------------------
+002   apple   2000
+*/</code></pre></div></p><ul id="38ccf2b6-ab93-8023-9c02-eef7b9ca2e7a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건을 여러 개 적용할 때, <strong>괄호</strong>를 사용하는 것이 권장된다. </li></ul><h3 id="38ccf2b6-ab93-80e9-9ee7-c6c0c409a8ba" style="display:inline-block" dir="auto">IN</h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38ccf2b6-ab93-8068-9762-dc1ea84f8125" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38ccf2b6-ab93-806e-bded-d8b495ba9c32" class="" dir="auto">(열이름, 열이름) <code>IN</code> ( 조건, 조건 )</p></div></aside><ul id="38ccf2b6-ab93-8062-a70c-f3f2cc72a02f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건들과 일치하는 애들만 결과를 내준다.</li></ul><ul id="38ccf2b6-ab93-80d7-999b-cbf88f5158d5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">연속적인 OR 절과 똑같이 동작하지만,  가독성이 좋고, 연산 속도가 빠르다.</li></ul><p id="38ecf2b6-ab93-80d9-a136-fbf297e63564" class="" dir="auto">‼️  조건과 열이름의 위치가 바뀌어도 된다!!! 또는 <strong>서브쿼리</strong>가 올 수도 있다.</p><ul id="38ecf2b6-ab93-80f8-9fc9-f1500f092c8e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">조건과 열이름은 1:1로 매칭된다.</li></ul><p id="38ccf2b6-ab93-802b-b6f2-f78929de8464" class="" dir="auto">예시:<div class="indented"><pre id="38ccf2b6-ab93-8001-9456-fabaa29b6dfb" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT id, name, price
+FROM Products
+WHERE price IN (2000, 3000, 4000);
+
+/*
+id    name    price
+--------------------
+000   banana  2000
+002   apple   2000
+020   fish    4000
+038   flower  3000
+*/
+-- 사실 상 WHERE price=2000 OR price=3000 OR price=4000); 과 같은 작업을 한다.</code></pre></div></p><aside class="block-color-red_background callout" data-notion-callout="" data-notion-callout-icon="🚨" data-notion-callout-background="red_background" style="white-space:pre-wrap;display:flex" id="38fcf2b6-ab93-802d-a938-ecc85ebc17b2" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🚨"></span></div><div style="width:100%"><p id="38fcf2b6-ab93-80f5-9564-ef4399c8ee9b" class="" dir="auto">IN 키워드의 오른쪽에 NULL이 들어오면 예상치 못한 결과가 나올 수 있으니 주의!!</p></div></aside><hr id="38fcf2b6-ab93-807d-a421-c3ba292a81e4" dir="auto"/><h3 id="38fcf2b6-ab93-808d-bc22-d33a621191cd" style="display:inline-block" dir="auto">EXISTS</h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38fcf2b6-ab93-805d-ba97-cb477fed893f" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38fcf2b6-ab93-8049-a8f8-fc22148ee5ac" class="" dir="auto"><code>EXISTS</code> ( 쿼리 )</p></div></aside><ul id="38fcf2b6-ab93-8064-abb0-e7b46150cc65" class="bulleted-list" dir="auto"><li style="list-style-type:disc">IN은 후행하는 쿼리를 실행하여 데이터 셋을 만든 후 비교하는데, EXISTS는 데이터 셋을 다 만드는게 아니라 걍 하나씩 비교하다가 매치가 나면 바로 TRUE를 반환한</li></ul><hr id="38ccf2b6-ab93-80b1-b781-d1c43f1d88b5" dir="auto"/><h2 id="38ecf2b6-ab93-80fa-96a8-c726a43f2fca" style="display:inline-block" dir="auto">조건별로 검색하기(switch문)</h2><p id="38ecf2b6-ab93-8050-8dae-f790d5134d78" class="" dir="auto">SQL의 switch문이다.</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38ecf2b6-ab93-80b8-ad34-d271223952be" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38ecf2b6-ab93-800c-92d7-f831e004a2ac" class="" dir="auto"><code>CASE</code> <div class="indented"><p id="38ecf2b6-ab93-8065-b70f-c541520e9b67" class="" dir="auto"><code>WHEN</code> 조건 <code>THEN</code> 후행         → WHEN 절은 여러 개 올 수 있다. </p><p id="38ecf2b6-ab93-80df-a2b4-cf5f73adb3b8" class="" dir="auto"><code>ELSE</code> 후행</p></div></p><p id="38ecf2b6-ab93-80de-a7ca-e33ce90c25fb" class="" dir="auto"><code>END</code></p></div></aside><p id="391cf2b6-ab93-80ac-a118-f85507515640" class="" dir="auto">예시<div class="indented"><pre id="391cf2b6-ab93-8049-8b62-e2ba212f74a7" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT
+    student_name,
+    score,
+    CASE
+        WHEN score &gt;= 90 THEN &#x27;A&#x27;
+        WHEN score &gt;= 80 THEN &#x27;B&#x27;  -&gt; 매치되면 빠져나오므로 90미만 80 이상이다
+        WHEN score &gt;= 70 THEN &#x27;C&#x27;
+        ELSE &#x27;F&#x27;
+    END AS grade
+FROM Students;</code></pre></div></p><hr id="38ecf2b6-ab93-807a-a1ff-f40905d3bee4" dir="auto"/><h2 id="38ccf2b6-ab93-8056-9695-fa4d598e64c3" style="display:inline-block" dir="auto">날짜와 시간 검색하기</h2><p id="38ccf2b6-ab93-80f0-a9e7-c18f7b958aac" class="" dir="auto">MySQL의 DATE, DATETIME, TIMESTAMP는 문자열이 아니라 날짜/시간 타입이다.<br/>출력 시에는 보통 <code>YYYY-MM-DD HH:MM:SS</code> 형태로 표시된다.</p><p id="38ccf2b6-ab93-8012-b846-c89de8600cf1" class="" dir="auto">날짜와 시간은 일반 숫자처럼 대소 비교가 가능하다.</p><pre id="38ccf2b6-ab93-8084-b6fa-fe64398719c6" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">WHERE CREATED_AT &gt;= &#x27;2025-01-01&#x27;</code></pre><p id="38ccf2b6-ab93-807f-b994-e706c4402644" class="" dir="auto">날짜의 일부(연, 월, 일, 시 등)만 추출하고 싶을 때는 다음 함수를 사용한다.</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38ccf2b6-ab93-80e8-96ab-dffd7b54e3c5" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38ccf2b6-ab93-80f1-962b-d47d7b04ce9e" class="" dir="auto"><code>YEAR</code>(날짜시간)         → 2020</p><p id="38ccf2b6-ab93-8057-9811-e007e1d1937c" class="" dir="auto"><code>MONTH</code>(날짜시간)       → 12</p><p id="38ccf2b6-ab93-80b8-8865-c3bebfb4c93e" class="" dir="auto"><code>DAY</code>(날짜시간)           → 9</p><p id="38ccf2b6-ab93-809c-bd07-e4d5364973d9" class="" dir="auto"><code>HOUR</code>(날짜시간)         → 11</p><p id="38ccf2b6-ab93-803c-87c3-f26f1824a1ef" class="" dir="auto"><code>MINUTE</code>(날짜시간)     → 2</p><p id="38ccf2b6-ab93-809c-8aac-cfd36e700d81" class="" dir="auto"><code>SECOND</code>(날짜시간)     → 34</p><p id="38ccf2b6-ab93-80b3-89b9-ff4c82da8c5a" class="" dir="auto"><code>DATE</code>(날짜시간)         → 2020-12-09</p><p id="390cf2b6-ab93-808e-8f84-e52e74d8d91e" class="" dir="auto"><code>QUARTER</code>(날짜)          → 4 (몇분기인지 나타낸다)</p></div></aside><hr id="38ccf2b6-ab93-80a4-a2a4-d04e42e61723" dir="auto"/><h2 id="391cf2b6-ab93-8048-b8ca-dba5e56c339b" style="display:inline-block" dir="auto">날짜와 시간 차이 구하기</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="391cf2b6-ab93-80f2-a5c3-f9169e8936f0" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="391cf2b6-ab93-80d7-889f-d329791ad66f" class="" dir="auto"><code>DATEDIFF</code>(end, start)       →  두 날짜 사이의 차이(숫자)</p><p id="391cf2b6-ab93-80e7-84d6-f76ee7ac6a42" class="" dir="auto"><code>TIMESTAMPDIFF</code>(단위, start, end)       → 단위 시간 차이(숫자)</p><p id="391cf2b6-ab93-805c-b399-f15cee6e0de5" class="" dir="auto"><code>TIMEDIFF</code>(end, start)         → 시간 차이(<strong>문자열</strong>)</p></div></aside><ul id="391cf2b6-ab93-80ec-b6ce-e87e837e823a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">TIMESTAMPDIFF 의 단위<ul id="391cf2b6-ab93-8006-b258-d313b0d76662" class="bulleted-list" dir="auto"><li style="list-style-type:circle">SECOND  / MINUTE / HOUR / DAY / MONTH /  YEAR</li></ul></li></ul><p id="391cf2b6-ab93-80c7-b6e0-f44f6eaf624d" class="" dir="auto">‼️ <code>TIMESTAMPDIFF</code>는 <strong>start</strong> <strong>먼저</strong>!!! 나머지는 end 먼저!!!(순서가 바뀌면 음수 나옴)</p><p id="391cf2b6-ab93-80e5-bddd-f0b9a457601b" class="" dir="auto">예시<div class="indented"><pre id="391cf2b6-ab93-8042-99fb-ef0880f0a184" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">-- 일(day) 차이
+SELECT DATEDIFF(&#x27;2026-07-10&#x27;, &#x27;2026-07-03&#x27;);
+-- 7
+
+-- 초(second) 차이
+SELECT TIMESTAMPDIFF(
+    SECOND,
+    &#x27;2026-07-03 10:00:00&#x27;,
+    &#x27;2026-07-03 11:30:00&#x27;
+);
+-- 5400
+
+-- 분(minute) 차이
+SELECT TIMESTAMPDIFF(
+    MINUTE,
+    &#x27;2026-07-03 10:00:00&#x27;,
+    &#x27;2026-07-03 11:30:00&#x27;
+);
+-- 90
+
+-- 시간(hour) 차이
+SELECT TIMESTAMPDIFF(
+    HOUR,
+    &#x27;2026-07-03 10:00:00&#x27;,
+    &#x27;2026-07-04 01:00:00&#x27;
+);
+-- 15
+
+-- 일(day) 차이 (TIMESTAMPDIFF)
+SELECT TIMESTAMPDIFF(
+    DAY,
+    &#x27;2026-07-03&#x27;,
+    &#x27;2026-07-10&#x27;
+);
+-- 7
+
+-- 개월(month) 차이
+SELECT TIMESTAMPDIFF(
+    MONTH,
+    &#x27;2026-01-15&#x27;,
+    &#x27;2026-07-03&#x27;
+);
+-- 5
+
+-- 연도(year) 차이
+SELECT TIMESTAMPDIFF(
+    YEAR,
+    &#x27;2000-01-01&#x27;,
+    &#x27;2026-07-03&#x27;
+);
+-- 26
+
+-- 시간 문자열 차이
+SELECT TIMEDIFF(
+    &#x27;2026-07-03 12:30:00&#x27;,
+    &#x27;2026-07-03 10:00:00&#x27;
+);
+-- &#x27;02:30:00&#x27;</code></pre></div></p><hr id="391cf2b6-ab93-8067-ad15-d3d86cbe9b3f" dir="auto"/><h2 id="38ccf2b6-ab93-8024-a3e3-f380e64dc126" style="display:inline-block" dir="auto">부정하기</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38ccf2b6-ab93-80ee-9cde-f1778755d6ba" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38ccf2b6-ab93-80a3-8017-fed153facad3" class="" dir="auto"><code>NOT</code> 조건</p></div></aside><hr id="38ccf2b6-ab93-80ea-8931-d4983cae5e6d" dir="auto"/><h2 id="38ccf2b6-ab93-8035-8cb0-d9a49b4447a4" style="display:inline-block" dir="auto">패턴으로 필터링하기</h2><p id="38ccf2b6-ab93-8024-bd01-fcc550835efb" class="" dir="auto">와일드카드와 문자를 조합하여 검색할 수 있다.</p><ul id="38ccf2b6-ab93-805c-86d0-fc03ac820627" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>와일드카드</strong>:  여러 데이터에서 부분적으로 일치하는 값이 있는지를 확인할 때 사용되는 특수 문자</li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38ccf2b6-ab93-8028-b3d4-cfcf2e61937a" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38ccf2b6-ab93-80dc-b90d-ca5f08fa3e6f" class="" dir="auto"><code>WHERE</code> 열이름 <code>LIKE</code> 와일드카드검색패턴;</p></div></aside><h3 id="38ccf2b6-ab93-80ee-9682-e94e1e81588b" style="display:inline-block" dir="auto">1. %</h3><p id="38ccf2b6-ab93-8081-b2c6-f6fdd58dc06d" class="" dir="auto">💡 문자 <strong>n </strong>개 (n≥0)</p><ul id="38ccf2b6-ab93-809d-ab05-d3f589ff536d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">단, NULL은 세지 않는다.  <mark class="highlight-gray" data-notion-highlight="gray">(’%’ 는 NULL을 검색하지 않는다.)</mark></li></ul><pre id="38ccf2b6-ab93-80b8-9058-d1cdef795901" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT id, name
+FROM Products
+WHERE name LIKE &#x27;fish%&#x27;;
+
+/*
+id    name
+------------
+010   fish
+011   fishing net
+012   fish bean bag toy
+*/</code></pre><pre id="38ccf2b6-ab93-80cd-8fda-c46763bb9680" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT id, name
+FROM Products
+WHERE name LIKE &#x27;%bean bag%&#x27;;
+
+/*
+id    name
+------------
+030   bean bag
+032   bean bag toy
+012   fish bean bag toy
+*/</code></pre><h3 id="38ccf2b6-ab93-809f-b984-c31430edad41" style="display:inline-block" dir="auto">2.  _</h3><p id="38ccf2b6-ab93-80b6-85d4-d8923f480213" class="" dir="auto">💡 문자 <strong>1 </strong>개</p><pre id="38ccf2b6-ab93-807e-9682-cd265e492bd8" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT id, name
+FROM Products
+WHERE name LIKE &#x27;___ toy&#x27;;       -- &#x27;_&#x27; 3개
+
+/*
+id    name
+------------
+014   car toy
+018   jet toy
+019   big toy
+*/</code></pre><ul id="38ccf2b6-ab93-809f-809a-e159b7cad204" class="bulleted-list" dir="auto"><li style="list-style-type:disc">만약 %, _ 같은 와일드카드를 문자열에서 문자 그대로 사용하고 싶다면 ‘<strong>\</strong>’ 을 앞에 붙인다.</li></ul><h3 id="38ccf2b6-ab93-80fa-a813-ec783e7a5e44" style="display:inline-block" dir="auto">3. REGEXP</h3><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38ccf2b6-ab93-80bc-95b8-c78e99189a33" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38ccf2b6-ab93-8044-a0c5-fa6399ab27c8" class="" dir="auto"><code>WHERE</code> 열이름 <code>REGEX</code> 정규식</p></div></aside><p id="38ccf2b6-ab93-8074-a311-c67d835cebf6" class="" dir="auto">
+</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>

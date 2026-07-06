@@ -1,0 +1,13 @@
+﻿목차,대표 키워드
+SQL 이란?,
+DB와 테이블 생성,"CREATE, DEFAULT"
+MySql 문법 팁,
+테이블에 값 입력하기,INSERT
+열 가져오기,"SELECT, DISTINCT, LIMIT, OFFSET"
+데이터 정렬하기,ORDER BY
+데이터 필터링하기,"WHERE, LIKE, 날짜와 시간"
+데이터 가공하기,계산필드
+데이터 그룹핑하기,"GROUP BY, HAVING"
+테이블 결합하기,JOIN
+쿼리 결합하기,UNION
+가상 테이블 만들기,WITH

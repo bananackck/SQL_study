@@ -1,0 +1,804 @@
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>데이터 가공하기</title><meta name="data-notion-page-icon" content="6️⃣"/><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E6%EF%B8%8F%E2%83%A3%3C%2Ftext%3E%3C%2Fsvg%3E"/><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure,
+aside,
+details {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style><style>@import url('https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex-swap.min.css')</style></head><body><article id="38dcf2b6-ab93-803c-9f49-c650b3631a6e" class="page sans" data-notion-page-icon="6️⃣"><header><div class="page-header-icon undefined"><span class="icon" data-emoji="6️⃣"></span></div><h1 class="page-title" dir="auto">데이터 가공하기</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-text"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/description_gray.svg" style="width:14px;height:14px;display:block"/></span>대표 키워드</th><td>계산필드</td></tr></tbody></table></header><div class="page-body"><h2 id="38dcf2b6-ab93-80de-a5e6-e03118d63c49" style="display:inline-block" dir="auto">계산 필드</h2><p id="38dcf2b6-ab93-80bc-89b4-cd24f9c9e0b0" class="" dir="auto">이미 존재하는 데이터(열(column, field))들의 계산을 통해 만들어낸 새로운 데이터를 <strong>“계산 필드”</strong>라고 한다.</p><ul id="38dcf2b6-ab93-80e6-9e61-ecf220c2ac4e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">디비에 명시적으로 저장되어있지는 않지만, 디비에 저장된 값들을 조합하여 새로운 값을 내놓아야 할 때 사용한다.<ul id="38dcf2b6-ab93-80be-83ca-c35039d769ef" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><mark class="highlight-gray" data-notion-highlight="gray">ex) 수량, 개수 열이 있는데, 총 개수 데이터가 필요할 때.</mark></li></ul></li></ul><hr id="38dcf2b6-ab93-8030-9d33-fad83d60d31c" dir="auto"/><h2 id="38dcf2b6-ab93-80ca-ad1d-dd6fb0a0c334" style="display:inline-block" dir="auto">문자열 합치기</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38dcf2b6-ab93-80b9-91e7-c1cdb3fbfde3" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38dcf2b6-ab93-80b0-b91c-db0f0107fcac" class="" dir="auto"><code>Concat</code>( 열이름 또는 문자열 )</p></div></aside><ul id="392cf2b6-ab93-80a0-9e4e-ded81e76e944" class="bulleted-list" dir="auto"><li style="list-style-type:disc">결과값은 <strong>문자열</strong>이 된다.</li></ul><p id="38dcf2b6-ab93-8002-8e33-da39b63f3ff5" class="" dir="auto">예시<div class="indented"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js" integrity="sha512-sijCOJblSCXYYmXdwvqV0tak8QJW5iy2yLB1wAbbLc3OOIueqymizRFWUS/mwKctnzPKpNdPJV3aK1zlDMJmXQ==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="38dcf2b6-ab93-80b7-8bb9-cc4e3bf62b1f" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT Concat(name, &#x27; (&#x27;, county, &#x27;)&#x27;)
+FROM Vendors
+ORDER BY name;
+
+/*
+Bear (USA)
+Johns (France)
+*/</code></pre></div></p><hr id="38dcf2b6-ab93-804e-9b90-d5a6280b36b5" dir="auto"/><h2 id="38dcf2b6-ab93-8070-afd5-da65c244277f" style="display:inline-block" dir="auto">공백 제거하기</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38dcf2b6-ab93-8057-9510-c66b23df4fbf" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38dcf2b6-ab93-802a-8e82-eeafd58f166a" class="" dir="auto"><code>TRIM</code>(열이름)           → 양쪽 공백 제거</p><p id="38dcf2b6-ab93-8054-8631-ef83c03123a2" class="" dir="auto"><code>RTRIM</code>(열이름)         → 오른쪽 공백 제거</p><p id="38dcf2b6-ab93-8060-98cb-e24a6a6c69bd" class="" dir="auto"><code>LTRIM</code>(열이름)         → 왼쪽 공백 제거</p></div></aside><hr id="38dcf2b6-ab93-8023-bdf2-e67a436376e9" dir="auto"/><h2 id="38dcf2b6-ab93-8071-91da-d657d29d1afd" style="display:inline-block" dir="auto">이름(별칭) 붙이기</h2><ul id="38dcf2b6-ab93-80e0-ad47-ef2b4ffb71ec" class="bulleted-list" dir="auto"><li style="list-style-type:disc">계산필드를 생성하거나, 기존 열이름을 임시로 다른 이름으로 부르고싶은 경우 별칭(alias)를 붙일 수 있다.</li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38dcf2b6-ab93-80e9-9e4b-cdc74521f257" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38dcf2b6-ab93-8024-9e16-ea9d0e43d9c0" class="" dir="auto"><code>AS</code> 별칭</p></div></aside><ul id="38dcf2b6-ab93-80f5-9b35-df1180fc6d1e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">너무 긴 열이름을 축약할 때도 자주 사용한다.</li></ul><p id="38fcf2b6-ab93-80eb-93de-ec8b8a0d2961" class="" dir="auto">‼️ 별칭에 공백이 포함된다면 <strong>‘’</strong><mark class="highlight-gray" data-notion-highlight="gray">(작은 따옴표)</mark> 로  감싸야한다.</p><p id="38dcf2b6-ab93-803c-bf00-dc3a6ad3bd7e" class="" dir="auto">예시<div class="indented"><pre id="38dcf2b6-ab93-802f-a976-cfda7bca0961" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT Concat(name, &#x27; (&#x27;, county, &#x27;)&#x27;) AS title
+FROM Vendors
+ORDER BY name;
+
+/*
+title
+---------------
+Bear (USA)
+Johns (France)
+*/</code></pre></div></p><hr id="38dcf2b6-ab93-8011-abbb-fb2a3771f3f2" dir="auto"/><h2 id="38dcf2b6-ab93-80c7-89f0-e0d7f57c7b8c" style="display:inline-block" dir="auto">산술 계산하기</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38dcf2b6-ab93-80e8-813a-fac81783179f" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38dcf2b6-ab93-8036-bb3d-c979ba15ea71" class="" dir="auto"><code>+</code></p><p id="38dcf2b6-ab93-8030-a2e3-f0098907486c" class="" dir="auto"><code>-</code></p><p id="38dcf2b6-ab93-80db-a6d0-ece1a6c30b26" class="" dir="auto"><code>*</code></p><p id="38dcf2b6-ab93-804a-bf30-de25403f3a51" class="" dir="auto"><code>/</code></p><p id="38ecf2b6-ab93-8004-ab72-fe776e64356a" class="" dir="auto"><code>ROUND</code>( 열이름, n )   → 소수점 n자리까지 나타내는 반올림</p><p id="38ecf2b6-ab93-8038-91f2-de345302aad0" class="" dir="auto"><code>CEIL</code>( 열이름 )   → 소수점을 올림</p><p id="38ecf2b6-ab93-80cb-a493-de120d6aea35" class="" dir="auto"><code>FLOOR</code>( 열이름 )   → 소수점을 버림</p><p id="38ecf2b6-ab93-80d5-b17f-e39694cc57c4" class="" dir="auto"><code>TRUNCATE</code>( 열이름, n )   → 소수점 n자리까지 나타내는 버림</p></div></aside><hr id="38dcf2b6-ab93-8043-9218-ed81a3037c28" dir="auto"/><h2 id="38dcf2b6-ab93-806a-91e8-fa78a80ac4b2" style="display:inline-block" dir="auto">부분 문자열 추출하기</h2><p id="38ecf2b6-ab93-804a-8540-f8520444bcf3" class="" dir="auto">‼️ 시작인덱스는 <strong>1</strong>부터 시작한다!!</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38dcf2b6-ab93-80d1-be6f-e51b98876834" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38dcf2b6-ab93-8014-b296-eb26e2c9cb71" class="" dir="auto"><code>LEFT</code>( 문자열, 길이 )                                         → 왼쪽부터 n개 추출</p><p id="38dcf2b6-ab93-8049-a53d-c5a9804bebdf" class="" dir="auto"><code>RIGHT</code>( 문자열, 길이 )                                       → 오른쪽부터 n개 추출</p><p id="38dcf2b6-ab93-80c3-a05f-d15d4d3970d2" class="" dir="auto"><code>SUBSTR</code>( 문자열, 시작인덱스, 길이 )                  → 시작인덱스부터 n개 추출</p><p id="38dcf2b6-ab93-8046-926f-fa9a429d7d18" class="" dir="auto"><code>SUBSTRING</code>( 문자열,  시작인덱스, 길이 )           → 시작인덱스부터 n개 추출</p></div></aside><hr id="38dcf2b6-ab93-803c-9c48-c18ca3da770e" dir="auto"/><h2 id="38dcf2b6-ab93-804c-97b1-c0a5939a90f7" style="display:inline-block" dir="auto">문자열 길이 추출하기</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38dcf2b6-ab93-80c6-8c83-cabe27717fc5" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38dcf2b6-ab93-80f7-84d0-dfe807b60370" class="" dir="auto"><code>LENGTH</code>( 문자열 )</p><p id="38dcf2b6-ab93-8022-9bd0-c9564cb240aa" class="" dir="auto"><code>CHAR_LENGTH</code>( 문자열 )</p></div></aside><ul id="38dcf2b6-ab93-8049-ae48-f3303ad12452" class="bulleted-list" dir="auto"><li style="list-style-type:disc">영어에서는 같지만 한글과 같은 언어에서는 차이를 보인다.</li></ul><pre id="38dcf2b6-ab93-8019-b7b2-d2b0bd97cdff" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT LENGTH(&#x27;안녕&#x27;);         -- 6
+SELECT CHAR_LENGTH(&#x27;안녕&#x27;);    -- 2</code></pre><ul id="38dcf2b6-ab93-80a7-be96-d92b2c326b4a" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>LENGTH()</code> : 바이트(Byte) 수 반환</li></ul><ul id="38dcf2b6-ab93-8027-9703-f3ce98fe1148" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><code>CHAR_LENGTH()</code> : 문자 개수 반환</li></ul><hr id="38dcf2b6-ab93-8078-8912-e4b465345623" dir="auto"/><h2 id="38dcf2b6-ab93-8057-afb5-d52c3f2b0458" style="display:inline-block" dir="auto">대소문자 변환하기</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38dcf2b6-ab93-802b-859c-d1595e4169f6" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38dcf2b6-ab93-80f0-90d2-d317ec262e73" class="" dir="auto"><code>LOWER</code>( 문자열 )</p><p id="38dcf2b6-ab93-8064-8de5-ef9a899e418b" class="" dir="auto"><code>UPPER</code>( 문자열 )</p></div></aside><hr id="38dcf2b6-ab93-80f9-9f81-f7a17e2167ed" dir="auto"/><h2 id="38dcf2b6-ab93-80ea-bdc0-ce759762403d" style="display:inline-block" dir="auto">그룹 함수 / 집계 함수</h2><blockquote id="38dcf2b6-ab93-800e-bf2c-f19f20a3e34e" class="" dir="auto">여러 행(Row)에 대해 연산을 수행하고, <strong>하나의 값을 반환</strong>하는 함수</blockquote><ul id="38dcf2b6-ab93-80ae-8fcd-d80bc0be2ac4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그룹 함수는 대부분 <strong>NULL을 자동으로 제외</strong>하고 계산한다.<ul id="38dcf2b6-ab93-804d-9256-d87766a898b1" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><mark class="highlight-gray" data-notion-highlight="gray">단, </mark><mark class="highlight-gray" data-notion-highlight="gray"><strong>COUNT(*)은 NULL을 포함</strong></mark><mark class="highlight-gray" data-notion-highlight="gray">하여 개수를 센다.</mark></li></ul></li></ul><table id="38dcf2b6-ab93-8091-b7a0-e766c4292c34" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="38dcf2b6-ab93-80b4-8acf-dd69f5dd2ade" dir="ltr"><th id="jsoE" class="simple-table-header-color simple-table-header">함수</th><th id="woe|" class="simple-table-header-color simple-table-header">설명</th><th id="TJ&gt;O" class="simple-table-header-color simple-table-header">예시</th><th id="]XH_" class="simple-table-header-color simple-table-header">결과</th></tr></thead><tbody><tr id="38dcf2b6-ab93-8039-b4b2-e396c7c2ed3b" dir="ltr"><td id="jsoE" class=""><code>AVG(column)</code></td><td id="woe|" class="">열의 평균값을 반환한다.</td><td id="TJ&gt;O" class=""><code>AVG</code>(price)</td><td id="]XH_" class="">상품 가격의 평균</td></tr><tr id="38dcf2b6-ab93-8010-8533-e38908528dad" dir="ltr"><td id="jsoE" class=""><code>COUNT(column)</code></td><td id="woe|" class="">NULL이 아닌 행의 개수를 반환한다.</td><td id="TJ&gt;O" class=""><code>COUNT</code>(price)</td><td id="]XH_" class=""><code>price</code>가 있는 행 개수</td></tr><tr id="38dcf2b6-ab93-803d-a474-fd456394cf75" dir="ltr"><td id="jsoE" class=""><code>COUNT(*)</code></td><td id="woe|" class="">모든 행의 개수를 반환한다.</td><td id="TJ&gt;O" class=""><code>COUNT</code>(*)</td><td id="]XH_" class="">전체 행 개수</td></tr><tr id="38dcf2b6-ab93-80f2-bf73-dca0ea40b5f8" dir="ltr"><td id="jsoE" class=""><code>MAX(column)</code></td><td id="woe|" class="">열의 최댓값을 반환한다.</td><td id="TJ&gt;O" class=""><code>MAX</code>(price)</td><td id="]XH_" class="">가장 비싼 가격</td></tr><tr id="38dcf2b6-ab93-8090-a92b-cd21bcfeacdc" dir="ltr"><td id="jsoE" class=""><code>MIN(column)</code></td><td id="woe|" class="">열의 최솟값을 반환한다.</td><td id="TJ&gt;O" class=""><code>MIN</code>(price)</td><td id="]XH_" class="">가장 싼 가격</td></tr><tr id="38dcf2b6-ab93-8032-bfea-d788bee1e34f" dir="ltr"><td id="jsoE" class=""><code>SUM(column)</code></td><td id="woe|" class="">열의 합계를 반환한다.</td><td id="TJ&gt;O" class=""><code>SUM</code>(price)</td><td id="]XH_" class="">가격의 총합</td></tr></tbody></table><ul id="38ecf2b6-ab93-80b4-9fed-f641ac629306" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그룹 함수는 열의 전체 데이터에 대해 연산을 수행하여 하나의 값만 반환한다. 따라서 그룹 함수 뒤에 윈도우 함수(사칙연산…)을 붙여도 각각의 행에 대해서 계산되지 않고, 하나의 행만 나온다.(연산은 랜덤으로 아무거나 하나만 한다.)</li></ul><ul id="38ecf2b6-ab93-80ef-b9ab-db473ceb0542" class="bulleted-list" dir="auto"><li style="list-style-type:disc">만약, 그룹함수의 결과값을 가지고 각각의 행에 대해서 계산하고 싶다면 OVER() 을 사용하자.</li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="38ecf2b6-ab93-80ef-8519-e0fb1f4355ce" dir="ltr"><div style="font-size:1.5em"><img class="icon" src="%EC%97%B4%20%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0/command.png"/></div><div style="width:100%"><p id="38ecf2b6-ab93-80f9-a6ef-f7eba59c33bc" class="" dir="auto">그룹함수 <code>OVER</code>( 열이름 )</p></div></aside><ul id="38ecf2b6-ab93-8092-b0cc-c0437e0d7d76" class="bulleted-list" dir="auto"><li style="list-style-type:disc">그룹함수의 연산을 할 행의 범위를 지정할 수 있다.</li></ul><p id="38ecf2b6-ab93-800f-94d5-f5ff7a0fc826" class="" dir="auto">예시</p><pre id="38ecf2b6-ab93-8012-873c-fc668ed26d56" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT id, SUM(count) OVER(ORDER BY ship_date) AS remain
+FROM Products
+
+/*
+id    remain
+---------------
+000   6
+001   9            -&gt; 배송받은 날짜 순서대로 누적합이 구해진다.
+002   14
+*/</code></pre><ul id="38ecf2b6-ab93-80a8-b5cc-ea3aa3aed9b1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">OVER() 을 인수 없이 사용하면 그룹함수의 결과를 각각의 행에 대해서 결과를 전달할 수 있다. </li></ul><pre id="38ecf2b6-ab93-8048-9d33-c07a3e944301" class="code code-wrap" data-notion-code-syntax="sql"><code class="language-sql" style="white-space:pre-wrap;word-break:break-all">SELECT id, MAX(price) OVER() - price AS 편차
+FROM Producst
+
+/*
+id   편차
+----------
+000  8
+001  0
+002  5
+*/
+-- 최고가에 대한 편차를 각각 구한다. (001가 최고가이다.)</code></pre><p id="38fcf2b6-ab93-8027-84c1-e507ff34e20f" class="" dir="auto">
+</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>
